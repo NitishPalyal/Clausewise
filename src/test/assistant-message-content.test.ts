@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAssistantMessage } from "@/components/dashboard/assistant-message-content";
+import { parseAssistantMessage } from "@/features/chat/components/assistant-message-content";
 
 describe("parseAssistantMessage", () => {
   it("formats inline numbered sections as a list after the introduction", () => {

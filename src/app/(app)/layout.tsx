@@ -14,11 +14,11 @@
 
 import { requireAuthPage } from "@/lib/helper/pageAuth.helper";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { ChatSidebar } from "@/components/chat/chat-sidebar";
+import { ChatSidebar } from "@/features/chat/components/chat-sidebar";
 import { OrgGateScreen } from "@/components/org-gate/org-gate-screen";
 import { Topbar } from "@/components/layout/topbar";
-import { DocumentUploadProvider } from "@/components/documents/document-upload-provider";
-import { SocketProvider } from "../../../socket/socketProvider";
+import { DocumentUploadProvider } from "@/features/documents/components/document-upload-provider";
+import { SocketProvider } from "@/features/socket/socket-provider";
 
 export default async function AppLayout({
   children,

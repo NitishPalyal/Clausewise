@@ -7,7 +7,7 @@ import {
   getDocumentDownloadUrl,
   getDocumentPreviewUrl,
   getDocxPreviewText,
-} from "@/lib/document-view.api";
+} from "@/features/documents/api/document-view.api";
 import { getUserFacingErrorMessage } from "@/lib/api-response";
 import type { DocumentPreviewVersion } from "@/types/document-types";
 

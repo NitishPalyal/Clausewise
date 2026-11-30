@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireAuthPage } from "@/lib/helper/pageAuth.helper";
 import * as DocumentRepo from "@/repository/document/document.repository";
-import { DocumentsList } from "@/components/documents/documents-list";
+import { DocumentsList } from "@/features/documents/components/documents-list";
 
 export const metadata: Metadata = {
   title: "Documents | ClauseWise",
-  description: "Manage and upload your manufacturing compliance documents, SOPs, and certificates.",
+  description:
+    "Manage and upload your manufacturing compliance documents, SOPs, and certificates.",
 };
 
 export default async function DocumentsPage({

@@ -7,8 +7,8 @@
  */
 
 import { User, Sparkles, Loader2 } from "lucide-react";
-import { CitationList } from "@/components/dashboard/citation-list";
-import { AssistantMessageContent } from "@/components/dashboard/assistant-message-content";
+import { CitationList } from "@/features/chat/components/citation-list";
+import { AssistantMessageContent } from "@/features/chat/components/assistant-message-content";
 import type { ChatMessage } from "@/types/chat-types";
 import { cn } from "@/lib/utils";
 

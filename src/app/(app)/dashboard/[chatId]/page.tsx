@@ -1,42 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useParams } from "next/navigation";
-import { ChatInput } from "@/components/dashboard/chat-input";
-import { ChatMessageItem } from "@/components/dashboard/chat-message";
+import { ChatInput } from "@/features/chat/components/chat-input";
+import { ChatMessageItem } from "@/features/chat/components/chat-message";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { ChatMessage } from "@/types/chat-types";
-import { useSocket } from "../../../../../socket/socketProvider";
+import { useSocket } from "@/features/socket/hooks/use-socket";
 import {
   fetchApiResponse,
   getUserFacingErrorMessage,
 } from "@/lib/api-response";
-import { sendChatMessage } from "@/lib/chat-stream";
+import { useChat } from "@/features/chat/hooks/use-chat";
 
 export default function ChatPage() {
   const { chatId } = useParams<{ chatId: string }>();
   const { orgId } = useAuth();
   const { socket } = useSocket();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const {
+    messages,
+    isSending,
+    progressMessage,
+    error,
+    replaceMessages,
+    setErrorMessage,
+    sendMessage,
+    stop,
+  } = useChat();
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [isSending, setIsSending] = useState(false);
-  const [progressMessage, setProgressMessage] = useState(
-    "Preparing your conversation…",
-  );
-  const [error, setError] = useState<string | null>(null);
-  const activeRequest = useRef<AbortController | null>(null);
-  const activeAssistantId = useRef<string | null>(null);
-
-  useEffect(() => () => activeRequest.current?.abort(), []);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadMessages() {
       setIsLoading(true);
-      setError(null);
+      setErrorMessage(null);
       try {
         const result = await fetchApiResponse<{
           messages: {
@@ -52,7 +52,7 @@ export default function ChatPage() {
           "We couldn't load this conversation.",
         );
 
-        setMessages(
+        replaceMessages(
           result.data.messages.map((message) => ({
             id: message.id,
             role: message.role === "user" ? "user" : "assistant",
@@ -67,7 +67,7 @@ export default function ChatPage() {
         if (loadError instanceof Error && loadError.name === "AbortError") {
           return;
         }
-        setError(
+        setErrorMessage(
           getUserFacingErrorMessage(
             loadError,
             "We couldn't load this conversation. Please try again.",
@@ -80,7 +80,7 @@ export default function ChatPage() {
 
     void loadMessages();
     return () => controller.abort();
-  }, [chatId]);
+  }, [chatId, replaceMessages, setErrorMessage]);
 
   useEffect(() => {
     if (!socket) return;
@@ -104,7 +104,7 @@ export default function ChatPage() {
           "We couldn't refresh this conversation.",
         );
 
-        setMessages(
+        replaceMessages(
           result.data.messages.map((message) => ({
             id: message.id,
             role: message.role === "user" ? "user" : "assistant",
@@ -125,117 +125,21 @@ export default function ChatPage() {
     return () => {
       socket.off("chat:reply-ready", handleChatReplyReady);
     };
-  }, [socket, chatId]);
+  }, [socket, chatId, replaceMessages]);
 
-  const handleSend = async () => {
+  const handleSend = () => {
     const query = inputValue.trim();
     if (!query || isSending) return;
     if (!orgId) {
-      setError("Select an organization before sending a question.");
+      setErrorMessage("Select an organization before sending a question.");
       return;
     }
-    setError(null);
-
-    const userMessage: ChatMessage = {
-      id: `user-${Date.now()}`,
-      role: "user",
-      content: query,
-      timestamp: new Date(),
-    };
-    const loadingMessage: ChatMessage = {
-      id: `assistant-${Date.now()}`,
-      role: "assistant",
-      content: "",
-      timestamp: new Date(),
-      isLoading: true,
-    };
-
-    activeAssistantId.current = loadingMessage.id;
-    setMessages((current) => [...current, userMessage, loadingMessage]);
     setInputValue("");
-    setIsSending(true);
-    setProgressMessage("Preparing your conversation…");
-    const controller = new AbortController();
-    activeRequest.current = controller;
-
-    try {
-      const formData = new FormData();
-      formData.set("message", query);
-      formData.set("existingChatId", chatId);
-      formData.set("tenantId", orgId);
-
-      await sendChatMessage(
-        formData,
-        controller.signal,
-        {
-          onProgress: (progress) => {
-            if (activeRequest.current !== controller) return;
-            setProgressMessage(progress);
-            setMessages((current) =>
-              current.map((message) =>
-                message.id === loadingMessage.id
-                  ? { ...message, progress }
-                  : message,
-              ),
-            );
-          },
-          onStarted: () => {
-            if (activeRequest.current !== controller) return;
-            window.dispatchEvent(new Event("clausewise:chats-updated"));
-          },
-          onComplete: (data) => {
-            if (activeRequest.current !== controller) return;
-            setMessages((current) =>
-              current.map((message) =>
-                message.id === loadingMessage.id
-                  ? {
-                      ...message,
-                      content: data.response,
-                      citations: data.citations,
-                      timestamp: new Date(),
-                      isLoading: false,
-                      progress: "",
-                    }
-                  : message,
-              ),
-            );
-          },
-        },
-        "We couldn't send your question.",
-      );
-    } catch (sendError) {
-      if (controller.signal.aborted) return;
-      setMessages((current) =>
-        current.filter((message) => message.id !== loadingMessage.id),
-      );
-      setError(
-        getUserFacingErrorMessage(
-          sendError,
-          "We couldn't send your question. Please try again.",
-        ),
-      );
-    } finally {
-      if (activeRequest.current === controller) {
-        activeRequest.current = null;
-        activeAssistantId.current = null;
-        setIsSending(false);
-        setProgressMessage("Preparing your conversation…");
-      }
-    }
-  };
-
-  const handleStop = () => {
-    const controller = activeRequest.current;
-    if (!controller) return;
-    const assistantId = activeAssistantId.current;
-    controller.abort();
-    activeRequest.current = null;
-    activeAssistantId.current = null;
-    setIsSending(false);
-    setProgressMessage("Preparing your conversation…");
-    setMessages((current) =>
-      current.filter((message) => message.id !== assistantId),
-    );
+    void sendMessage({
+      message: query,
+      tenantId: orgId,
+      existingChatId: chatId,
+    });
   };
 
   return (
@@ -261,7 +165,7 @@ export default function ChatPage() {
         value={inputValue}
         onChange={setInputValue}
         onSend={handleSend}
-        onStop={handleStop}
+        onStop={stop}
         isLoading={isSending}
         progressMessage={progressMessage}
         tenantId={orgId ?? null}

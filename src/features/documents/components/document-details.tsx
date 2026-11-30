@@ -21,8 +21,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useDocumentUpload } from "@/components/documents/document-upload-provider";
-import { useSocket } from "@/lib/socket/useSocket.ts";
+import { useDocumentUpload } from "@/features/documents/hooks/use-document-upload";
+import { useSocket } from "@/features/socket/hooks/use-socket";
 
 const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
   VENDOR_CERTIFICATE: "Vendor certificate",
@@ -117,7 +117,7 @@ export function DocumentDetails({
   isManager: boolean;
 }) {
   const router = useRouter();
-  const socket = useSocket();
+  const { socket } = useSocket();
   const openDocumentUpload = useDocumentUpload();
 
   const [versionStatuses, setVersionStatuses] = useState<

@@ -6,7 +6,7 @@ import { FileText, FolderOpen, Plus, SearchCode } from "lucide-react";
 import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { useClerkAppearance } from "@/hooks/use-clerk-appearance";
-import { useSocket } from "../../../socket/socketProvider";
+import { useSocket } from "@/features/socket/hooks/use-socket";
 import {
   Sidebar,
   SidebarContent,

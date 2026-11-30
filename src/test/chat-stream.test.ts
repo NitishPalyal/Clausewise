@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { sendChatMessage } from "@/lib/chat-stream";
-import type { ChatStreamHandlers } from "@/lib/chat-stream";
+import { sendChatMessage } from "@/features/chat/api/chat-stream";
+import type { ChatStreamHandlers } from "@/features/chat/api/chat-stream";
 
 function makeHandlers(): ChatStreamHandlers {
   return {

@@ -3,8 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { requireAuthPage } from "@/lib/helper/pageAuth.helper";
 import { findRoleForTenant } from "@/repository/user/user.repository";
 import * as DocumentRepo from "@/repository/document/document.repository";
-import { DocumentDetails } from "@/components/documents/document-details";
-import { DocumentPreview } from "@/components/documents/document-preview";
+import { DocumentDetails } from "@/features/documents/components/document-details";
+import { DocumentPreview } from "@/features/documents/components/document-preview";
 import { getDocumentFileType } from "@/lib/helper/getDocumentFileType.helper";
 
 export const metadata: Metadata = {

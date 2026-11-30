@@ -7,7 +7,7 @@ import type { DocumentType } from "@/generated/prisma/enums";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useDocumentUpload } from "@/components/documents/document-upload-provider";
+import { useDocumentUpload } from "@/features/documents/hooks/use-document-upload";
 
 const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
   VENDOR_CERTIFICATE: "Vendor certificate",
@@ -54,8 +54,7 @@ export function DocumentsList({
         !normalizedSearch ||
         document.title.toLocaleLowerCase().includes(normalizedSearch);
       return (
-        matchesSearch &&
-        (typeFilter === "ALL" || document.type === typeFilter)
+        matchesSearch && (typeFilter === "ALL" || document.type === typeFilter)
       );
     });
   }, [documents, search, typeFilter]);

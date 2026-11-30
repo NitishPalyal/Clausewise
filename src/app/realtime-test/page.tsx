@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { useSocket } from "@/lib/socket/useSocket.ts";
+import { SocketProvider } from "@/features/socket/socket-provider";
+import { useSocket } from "@/features/socket/hooks/use-socket";
 
 type ConnectionStatus =
   | "checking-session"
@@ -12,9 +13,9 @@ type ConnectionStatus =
   | "disconnected"
   | "error";
 
-export default function RealtimeTestPage() {
+function RealtimeTestPanel() {
   const { isLoaded, isSignedIn } = useAuth();
-  const socket = useSocket();
+  const { socket } = useSocket();
 
   const [socketStatus, setSocketStatus] =
     useState<ConnectionStatus>("connecting");
@@ -70,5 +71,13 @@ export default function RealtimeTestPage() {
 
       {errorMessage && <p>Connection error: {errorMessage}</p>}
     </main>
+  );
+}
+
+export default function RealtimeTestPage() {
+  return (
+    <SocketProvider>
+      <RealtimeTestPanel />
+    </SocketProvider>
   );
 }

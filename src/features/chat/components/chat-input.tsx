@@ -14,7 +14,7 @@
 
 import { Send, Paperclip, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useDocumentUpload } from "@/components/documents/document-upload-provider";
+import { useDocumentUpload } from "@/features/documents/hooks/use-document-upload";
 import { useEffect, useRef, useState } from "react";
 import {
   Tooltip,

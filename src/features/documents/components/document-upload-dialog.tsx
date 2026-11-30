@@ -54,10 +54,7 @@ export function DocumentUploadDialog({
       setErrorMessage("Choose a PDF or DOCX file to continue.");
       return;
     }
-    if (
-      isNewDocument &&
-      !String(formData.get("title") ?? "").trim()
-    ) {
+    if (isNewDocument && !String(formData.get("title") ?? "").trim()) {
       setErrorMessage("Enter a name for this document.");
       return;
     }

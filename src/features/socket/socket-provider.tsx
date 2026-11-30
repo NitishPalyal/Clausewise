@@ -1,26 +1,11 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { useAuth } from "@clerk/nextjs";
 import { io, type Socket } from "socket.io-client";
-
-type SocketConnectionStatus =
-  "connecting" | "connected" | "disconnected" | "error";
-
-interface SocketContextValue {
-  socket: Socket | null;
-  status: SocketConnectionStatus;
-}
-
-// Shared context for the application's Socket.IO connection.
-const SocketContext = createContext<SocketContextValue | undefined>(undefined);
+import { SocketContext } from "./socket-context";
+import type { SocketConnectionStatus } from "./socket.types";
 
 export function SocketProvider({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn, getToken } = useAuth();
@@ -111,15 +96,4 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       {children}
     </SocketContext.Provider>
   );
-}
-
-// Allows any component inside SocketProvider to access the shared connection.
-export function useSocket(): SocketContextValue {
-  const context = useContext(SocketContext);
-
-  if (!context) {
-    throw new Error("useSocket must be used inside SocketProvider");
-  }
-
-  return context;
 }
