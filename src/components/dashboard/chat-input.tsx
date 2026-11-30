@@ -12,7 +12,7 @@
  * - Disabled state while the assistant is loading
  */
 
-import { Send, Paperclip, Loader2 } from "lucide-react";
+import { Send, Paperclip, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDocumentUpload } from "@/components/documents/document-upload-provider";
 import { useEffect, useRef, useState } from "react";
@@ -29,7 +29,9 @@ interface ChatInputProps {
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
+  onStop: () => void;
   isLoading: boolean;
+  progressMessage?: string;
   tenantId: string | null;
   placeholder?: string;
 }
@@ -38,7 +40,9 @@ export function ChatInput({
   value,
   onChange,
   onSend,
+  onStop,
   isLoading,
+  progressMessage,
   tenantId,
   placeholder = "Ask about a clause, vendor certificate, or audit finding…",
 }: ChatInputProps) {
@@ -110,7 +114,11 @@ export function ChatInput({
           value={value}
           onChange={handleInput}
           onKeyDown={handleKeyDown}
-          placeholder={isLoading ? "Searching your documents…" : placeholder}
+          placeholder={
+            isLoading
+              ? (progressMessage ?? "Working on your answer…")
+              : placeholder
+          }
           disabled={isLoading}
           rows={1}
           aria-label="Your question"
@@ -132,24 +140,26 @@ export function ChatInput({
                 id="send-message-button"
                 type="button"
                 size="icon"
-                disabled={!canSend}
-                onClick={onSend}
+                disabled={!isLoading && !canSend}
+                onClick={isLoading ? onStop : onSend}
                 aria-label={
-                  isLoading ? "Searching…" : "Send question (Ctrl+Enter)"
+                  isLoading ? "Stop generating" : "Send question (Ctrl+Enter)"
                 }
                 className={cn(
                   "mb-0.5 h-8 w-8 shrink-0 rounded-lg transition-all duration-150",
-                  canSend
+                  isLoading || canSend
                     ? "text-primary-foreground shadow-sm hover:opacity-90"
                     : "bg-muted text-muted-foreground",
                 )}
                 style={
-                  canSend ? { background: "var(--brand-navy)" } : undefined
+                  isLoading || canSend
+                    ? { background: "var(--brand-navy)" }
+                    : undefined
                 }
               >
                 {isLoading ? (
-                  <Loader2
-                    className="h-4 w-4 animate-spin"
+                  <Square
+                    className="h-3.5 w-3.5 fill-current"
                     aria-hidden="true"
                   />
                 ) : (
@@ -159,7 +169,7 @@ export function ChatInput({
             }
           />
           <TooltipContent side="top" className="text-xs">
-            {isLoading ? "Searching…" : "Send (Ctrl+Enter)"}
+            {isLoading ? "Stop generating" : "Send (Ctrl+Enter)"}
           </TooltipContent>
         </Tooltip>
       </div>
@@ -171,7 +181,7 @@ export function ChatInput({
       >
         <p className="text-[10px] text-muted-foreground">
           {isLoading
-            ? "Searching your compliance documents…"
+            ? (progressMessage ?? "Working on your answer…")
             : "Press Ctrl+Enter to send"}
         </p>
         <p

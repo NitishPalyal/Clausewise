@@ -2,6 +2,7 @@ import { gemini } from "@/lib/ai.config.ts";
 import { RERANK_MODEL } from "@/shared/variable.ts";
 import { rewriteResponseSchema } from "@/retrievalPipeline/rewrite/rewrite.types.ts";
 import type { ChatTurn } from "../generation/generation.types.ts";
+import { throwIfAborted } from "@/lib/abort";
 
 function buildPrompt(history: ChatTurn[], latestMessage: string): string {
   const transcript = history.map((t) => `${t.role}: ${t.content}`).join("\n");
@@ -14,11 +15,15 @@ function buildPrompt(history: ChatTurn[], latestMessage: string): string {
   );
 }
 
-async function callGemini(prompt: string): Promise<string> {
+async function callGemini(
+  prompt: string,
+  signal?: AbortSignal,
+): Promise<string> {
   const result = await gemini.models.generateContent({
     model: RERANK_MODEL,
     contents: prompt,
     config: {
+      ...(signal ? { abortSignal: signal } : {}),
       responseMimeType: "application/json",
       responseSchema: rewriteResponseSchema,
     },
@@ -31,14 +36,24 @@ async function callGemini(prompt: string): Promise<string> {
 export async function rewriteStandalone(
   history: ChatTurn[],
   latestMessage: string,
-  rewriteFn: (prompt: string) => Promise<string> = callGemini,
+  rewriteFn: (
+    prompt: string,
+    signal?: AbortSignal,
+  ) => Promise<string> = callGemini,
+  signal?: AbortSignal,
 ): Promise<string> {
+  throwIfAborted(signal);
   if (history.length === 0) return latestMessage;
 
   try {
-    const rewritten = await rewriteFn(buildPrompt(history, latestMessage));
+    const rewritten = await rewriteFn(
+      buildPrompt(history, latestMessage),
+      signal,
+    );
+    throwIfAborted(signal);
     return rewritten.trim() || latestMessage;
   } catch {
+    throwIfAborted(signal);
     return latestMessage;
   }
 }

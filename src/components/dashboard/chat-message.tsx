@@ -6,8 +6,7 @@
  * The assistant message includes a citation list beneath the answer.
  */
 
-import { User, Sparkles } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { User, Sparkles, Loader2 } from "lucide-react";
 import { CitationList } from "@/components/dashboard/citation-list";
 import { AssistantMessageContent } from "@/components/dashboard/assistant-message-content";
 import type { ChatMessage } from "@/types/chat-types";
@@ -17,37 +16,20 @@ interface ChatMessageProps {
   message: ChatMessage;
 }
 
-function MessageSkeleton() {
-  return (
-    <div
-      className="flex w-full gap-3"
-      role="status"
-      aria-label="Loading answer…"
-    >
-      {/* Avatar skeleton */}
-      <Skeleton className="h-8 w-8 rounded-full shrink-0" />
-      <div className="flex-1 space-y-2 pt-1">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-5/6" />
-        <Skeleton className="h-4 w-4/6" />
-        {/* Citation list skeleton */}
-        <div className="mt-3 space-y-2">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="h-3 w-3/4" />
-          <Skeleton className="h-3 w-1/2" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function ChatMessageItem({ message }: ChatMessageProps) {
   const isUser = message.role === "user";
 
-  // Show skeleton while the assistant is "thinking"
-  if (message.isLoading) {
-    return <MessageSkeleton />;
+  if (message.isLoading && !message.content) {
+    return (
+      <div
+        className="flex items-center gap-3 text-sm text-muted-foreground"
+        role="status"
+        aria-live="polite"
+      >
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <span>{message.progress ?? "Preparing your answer…"}</span>
+      </div>
+    );
   }
 
   return (

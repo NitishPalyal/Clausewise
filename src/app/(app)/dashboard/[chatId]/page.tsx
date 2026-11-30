@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useParams } from "next/navigation";
 import { ChatInput } from "@/components/dashboard/chat-input";
@@ -12,6 +12,7 @@ import {
   fetchApiResponse,
   getUserFacingErrorMessage,
 } from "@/lib/api-response";
+import { sendChatMessage } from "@/lib/chat-stream";
 
 export default function ChatPage() {
   const { chatId } = useParams<{ chatId: string }>();
@@ -21,7 +22,14 @@ export default function ChatPage() {
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSending, setIsSending] = useState(false);
+  const [progressMessage, setProgressMessage] = useState(
+    "Preparing your conversation…",
+  );
   const [error, setError] = useState<string | null>(null);
+  const activeRequest = useRef<AbortController | null>(null);
+  const activeAssistantId = useRef<string | null>(null);
+
+  useEffect(() => () => activeRequest.current?.abort(), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -142,9 +150,13 @@ export default function ChatPage() {
       isLoading: true,
     };
 
+    activeAssistantId.current = loadingMessage.id;
     setMessages((current) => [...current, userMessage, loadingMessage]);
     setInputValue("");
     setIsSending(true);
+    setProgressMessage("Preparing your conversation…");
+    const controller = new AbortController();
+    activeRequest.current = controller;
 
     try {
       const formData = new FormData();
@@ -152,31 +164,47 @@ export default function ChatPage() {
       formData.set("existingChatId", chatId);
       formData.set("tenantId", orgId);
 
-      const result = await fetchApiResponse<{
-        chatId: string;
-        response: string;
-        citations: NonNullable<ChatMessage["citations"]>;
-      }>(
-        "/api/chat/sendMessage",
-        { method: "POST", body: formData },
+      await sendChatMessage(
+        formData,
+        controller.signal,
+        {
+          onProgress: (progress) => {
+            if (activeRequest.current !== controller) return;
+            setProgressMessage(progress);
+            setMessages((current) =>
+              current.map((message) =>
+                message.id === loadingMessage.id
+                  ? { ...message, progress }
+                  : message,
+              ),
+            );
+          },
+          onStarted: () => {
+            if (activeRequest.current !== controller) return;
+            window.dispatchEvent(new Event("clausewise:chats-updated"));
+          },
+          onComplete: (data) => {
+            if (activeRequest.current !== controller) return;
+            setMessages((current) =>
+              current.map((message) =>
+                message.id === loadingMessage.id
+                  ? {
+                      ...message,
+                      content: data.response,
+                      citations: data.citations,
+                      timestamp: new Date(),
+                      isLoading: false,
+                      progress: "",
+                    }
+                  : message,
+              ),
+            );
+          },
+        },
         "We couldn't send your question.",
       );
-
-      setMessages((current) =>
-        current.map((message) =>
-          message.id === loadingMessage.id
-            ? {
-                ...message,
-                content: result.data.response,
-                citations: result.data.citations,
-                timestamp: new Date(),
-                isLoading: false,
-              }
-            : message,
-        ),
-      );
-      window.dispatchEvent(new Event("clausewise:chats-updated"));
     } catch (sendError) {
+      if (controller.signal.aborted) return;
       setMessages((current) =>
         current.filter((message) => message.id !== loadingMessage.id),
       );
@@ -187,8 +215,27 @@ export default function ChatPage() {
         ),
       );
     } finally {
-      setIsSending(false);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        activeAssistantId.current = null;
+        setIsSending(false);
+        setProgressMessage("Preparing your conversation…");
+      }
     }
+  };
+
+  const handleStop = () => {
+    const controller = activeRequest.current;
+    if (!controller) return;
+    const assistantId = activeAssistantId.current;
+    controller.abort();
+    activeRequest.current = null;
+    activeAssistantId.current = null;
+    setIsSending(false);
+    setProgressMessage("Preparing your conversation…");
+    setMessages((current) =>
+      current.filter((message) => message.id !== assistantId),
+    );
   };
 
   return (
@@ -214,7 +261,9 @@ export default function ChatPage() {
         value={inputValue}
         onChange={setInputValue}
         onSend={handleSend}
+        onStop={handleStop}
         isLoading={isSending}
+        progressMessage={progressMessage}
         tenantId={orgId ?? null}
       />
     </div>

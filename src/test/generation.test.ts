@@ -1,6 +1,21 @@
-import { describe, it, expect } from "vitest";
-import { toGeminiContents } from "@/retrievalPipeline/generation/generation.ts";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import {
+  generateResponse,
+  toGeminiContents,
+} from "@/retrievalPipeline/generation/generation.ts";
 import type { ChatTurn } from "@/retrievalPipeline/generation/generation.types.ts";
+
+const { generateContentMock } = vi.hoisted(() => ({
+  generateContentMock: vi.fn(),
+}));
+
+vi.mock("@/lib/ai.config.ts", () => ({
+  gemini: { models: { generateContent: generateContentMock } },
+}));
+
+afterEach(() => {
+  generateContentMock.mockReset();
+});
 
 describe("toGeminiContents", () => {
   it("produces just the new prompt, as a user turn, when there is no history", () => {
@@ -29,5 +44,32 @@ describe("toGeminiContents", () => {
         { text: "Torque M8 bolts to 24 Nm using a calibrated wrench [1]." },
       ],
     });
+  });
+});
+
+describe("generateResponse", () => {
+  it("parses the complete structured answer and passes the cancellation signal", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        answer: "Use the torque listed in the SOP [1].",
+        citations: [{ marker: 1, chunkIndex: 0 }],
+      }),
+    });
+    const signal = new AbortController().signal;
+
+    await expect(
+      generateResponse("What torque should I use?", [], [], { signal }),
+    ).resolves.toEqual({
+      answer: "Use the torque listed in the SOP [1].",
+      rawCitations: [{ marker: 1, chunkIndex: 0 }],
+    });
+    expect(generateContentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        config: expect.objectContaining({
+          abortSignal: signal,
+          responseMimeType: "application/json",
+        }),
+      }),
+    );
   });
 });

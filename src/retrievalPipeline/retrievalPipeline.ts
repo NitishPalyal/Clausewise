@@ -7,23 +7,80 @@ import { rerankVectors } from "./rerank/rerank";
 import { rewriteStandalone } from "./rewrite/rewrite";
 import { vectorSearch } from "./vectorSearch/vectorSearch";
 import * as MessageRepo from "@/repository/message/message.repository";
+import { throwIfAborted } from "@/lib/abort";
+import type { ChatProgressStage } from "@/types/chat-stream";
+
+export interface RetrievalPipelineOptions {
+  signal?: AbortSignal;
+  onProgress?: (stage: ChatProgressStage, message: string) => void;
+}
+
+const PROGRESS_MESSAGES: Record<ChatProgressStage, string> = {
+  preparing: "Preparing your conversation…",
+  "saving-message": "Saving your question…",
+  history: "Reading the conversation…",
+  rewrite: "Understanding your question…",
+  embedding: "Creating a document search query…",
+  search: "Searching your documents…",
+  rerank: "Ranking relevant sections…",
+  generation: "Writing an answer…",
+  citations: "Matching citations…",
+};
 
 /** Rewrites follow-ups, retrieves and ranks tenant documents, then builds cited output. */
 export async function retrievalPipeline(
   question: string,
   tenantId: string,
   chatId: string,
+  options: RetrievalPipelineOptions = {},
 ): Promise<{ response: GenerationResult; citations: Citation[] }> {
+  const { signal, onProgress } = options;
+  const progress = (stage: ChatProgressStage) =>
+    onProgress?.(stage, PROGRESS_MESSAGES[stage]);
+
+  throwIfAborted(signal);
+  progress("history");
   const chatHistory = await MessageRepo.fetchHistory(chatId);
-  const searchQuestion = await rewriteStandalone(chatHistory, question);
-  const queryEmbedding = await embedQuery(searchQuestion);
+  throwIfAborted(signal);
+
+  progress("rewrite");
+  const searchQuestion = await rewriteStandalone(
+    chatHistory,
+    question,
+    undefined,
+    signal,
+  );
+  throwIfAborted(signal);
+
+  progress("embedding");
+  const queryEmbedding = await embedQuery(searchQuestion, undefined, signal);
+  throwIfAborted(signal);
+
+  progress("search");
   const candidatesChunks = await vectorSearch(queryEmbedding, tenantId);
-  const rerankedChunks = await rerankVectors(searchQuestion, candidatesChunks);
+  throwIfAborted(signal);
+
+  progress("rerank");
+  const rerankedChunks = await rerankVectors(
+    searchQuestion,
+    candidatesChunks,
+    undefined,
+    signal,
+  );
+  throwIfAborted(signal);
+
+  progress("generation");
   const response = await generateResponse(
     question,
     rerankedChunks,
     chatHistory,
+    {
+      ...(signal ? { signal } : {}),
+    },
   );
+  throwIfAborted(signal);
+
+  progress("citations");
   const citations = parseCitations(response.rawCitations, rerankedChunks);
   return { response, citations };
 }

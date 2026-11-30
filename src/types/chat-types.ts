@@ -14,4 +14,5 @@ export interface ChatMessage {
   citations?: Citation[];
   timestamp: Date;
   isLoading?: boolean;
+  progress?: string;
 }

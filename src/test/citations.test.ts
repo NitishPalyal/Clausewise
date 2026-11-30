@@ -71,7 +71,7 @@ describe("parseCitations", () => {
       [makeRankedChunk()],
     );
     expect(citations).toHaveLength(1);
-    expect(citations[0].marker).toBe(1);
+    expect(citations[0]?.marker).toBe(1);
   });
 
   it("returns an empty array when there are no raw citations at all", () => {

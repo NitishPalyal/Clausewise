@@ -3,6 +3,7 @@ import type { RankedChunk } from "./rerank.types.ts";
 import { gemini } from "@/lib/ai.config.ts";
 import { RERANK_MODEL, TOP_N } from "@/shared/variable.ts";
 import { responseSchema } from "./rerank.schema.ts";
+import { throwIfAborted } from "@/lib/abort";
 
 function buildPrompt(query: string, candidates: RetrievedChunk[]): string {
   const passages = candidates.map((c, i) => `[${i}] ${c.text}`).join("\n\n");
@@ -17,11 +18,16 @@ function buildPrompt(query: string, candidates: RetrievedChunk[]): string {
 async function callGeminiRerank(
   query: string,
   candidates: RetrievedChunk[],
+  signal?: AbortSignal,
 ): Promise<number[]> {
   const result = await gemini.models.generateContent({
     model: RERANK_MODEL,
     contents: buildPrompt(query, candidates),
-    config: { responseMimeType: "application/json", responseSchema },
+    config: {
+      ...(signal ? { abortSignal: signal } : {}),
+      responseMimeType: "application/json",
+      responseSchema,
+    },
   });
   return JSON.parse(result.text ?? "[]");
 }
@@ -37,14 +43,19 @@ export async function rerankVectors(
   rerankFn: (
     query: string,
     candidates: RetrievedChunk[],
+    signal?: AbortSignal,
   ) => Promise<number[]> = callGeminiRerank,
+  signal?: AbortSignal,
 ): Promise<RankedChunk[]> {
+  throwIfAborted(signal);
   if (candidates.length === 0) return [];
 
   let indices: number[];
   try {
-    indices = await rerankFn(query, candidates);
+    indices = await rerankFn(query, candidates, signal);
+    throwIfAborted(signal);
   } catch {
+    throwIfAborted(signal);
     indices = fallbackOrder(candidates);
   }
 

@@ -7,10 +7,8 @@ import { ChatInput } from "@/components/dashboard/chat-input";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { ChatMessage } from "@/types/chat-types";
-import {
-  fetchApiResponse,
-  getUserFacingErrorMessage,
-} from "@/lib/api-response";
+import { getUserFacingErrorMessage } from "@/lib/api-response";
+import { sendChatMessage } from "@/lib/chat-stream";
 
 // Simple ID generator — not crypto, just for UI keys
 let _msgCounter = 10;
@@ -24,13 +22,20 @@ export default function DashboardPage() {
   const [chatId, setChatId] = useState<string | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [progressMessage, setProgressMessage] = useState(
+    "Preparing your conversation…",
+  );
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const activeRequest = useRef<AbortController | null>(null);
+  const activeAssistantId = useRef<string | null>(null);
 
   // Scroll to the latest message whenever messages change
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  useEffect(() => () => activeRequest.current?.abort(), []);
 
   const handleSend = async () => {
     const query = inputValue.trim();
@@ -49,6 +54,7 @@ export default function DashboardPage() {
     };
 
     const loadingId = newId();
+    activeAssistantId.current = loadingId;
     const loadingMsg: ChatMessage = {
       id: loadingId,
       role: "assistant",
@@ -60,6 +66,9 @@ export default function DashboardPage() {
     setMessages((prev) => [...prev, userMsg, loadingMsg]);
     setInputValue("");
     setIsLoading(true);
+    setProgressMessage("Preparing your conversation…");
+    const controller = new AbortController();
+    activeRequest.current = controller;
 
     try {
       const formData = new FormData();
@@ -67,32 +76,47 @@ export default function DashboardPage() {
       formData.set("tenantId", orgId);
       if (chatId) formData.set("existingChatId", chatId);
 
-      const result = await fetchApiResponse<{
-        chatId: string;
-        response: string;
-        citations: NonNullable<ChatMessage["citations"]>;
-      }>(
-        "/api/chat/sendMessage",
-        { method: "POST", body: formData },
+      await sendChatMessage(
+        formData,
+        controller.signal,
+        {
+          onProgress: (progress) => {
+            if (activeRequest.current !== controller) return;
+            setProgressMessage(progress);
+            setMessages((previous) =>
+              previous.map((message) =>
+                message.id === loadingId ? { ...message, progress } : message,
+              ),
+            );
+          },
+          onStarted: (startedChatId) => {
+            if (activeRequest.current !== controller) return;
+            setChatId(startedChatId);
+            window.dispatchEvent(new Event("clausewise:chats-updated"));
+          },
+          onComplete: (data) => {
+            if (activeRequest.current !== controller) return;
+            setChatId(data.chatId);
+            setMessages((previous) =>
+              previous.map((message) =>
+                message.id === loadingId
+                  ? {
+                      ...message,
+                      content: data.response,
+                      citations: data.citations,
+                      timestamp: new Date(),
+                      isLoading: false,
+                      progress: "",
+                    }
+                  : message,
+              ),
+            );
+          },
+        },
         "We couldn't send your question.",
       );
-
-      setChatId(result.data.chatId);
-      setMessages((previous) =>
-        previous.map((message) =>
-          message.id === loadingId
-            ? {
-                ...message,
-                content: result.data.response,
-                citations: result.data.citations,
-                timestamp: new Date(),
-                isLoading: false,
-              }
-            : message,
-        ),
-      );
-      window.dispatchEvent(new Event("clausewise:chats-updated"));
     } catch (sendError) {
+      if (controller.signal.aborted) return;
       setMessages((previous) =>
         previous.filter((message) => message.id !== loadingId),
       );
@@ -103,8 +127,27 @@ export default function DashboardPage() {
         ),
       );
     } finally {
-      setIsLoading(false);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        activeAssistantId.current = null;
+        setIsLoading(false);
+        setProgressMessage("Preparing your conversation…");
+      }
     }
+  };
+
+  const handleStop = () => {
+    const controller = activeRequest.current;
+    if (!controller) return;
+    const assistantId = activeAssistantId.current;
+    controller.abort();
+    activeRequest.current = null;
+    activeAssistantId.current = null;
+    setIsLoading(false);
+    setProgressMessage("Preparing your conversation…");
+    setMessages((previous) =>
+      previous.filter((message) => message.id !== assistantId),
+    );
   };
 
   const hasMessages = messages.length > 0;
@@ -139,7 +182,9 @@ export default function DashboardPage() {
         value={inputValue}
         onChange={setInputValue}
         onSend={handleSend}
+        onStop={handleStop}
         isLoading={isLoading}
+        progressMessage={progressMessage}
         tenantId={orgId ?? null}
       />
     </div>
