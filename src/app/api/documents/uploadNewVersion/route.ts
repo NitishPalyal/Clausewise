@@ -13,6 +13,10 @@ import {
   uploadToStorageService,
 } from "../../../../../worker/src/backblaze/backblaze.service.ts";
 import { FolderName } from "../../../../../worker/src/backblaze/backblaze.types.ts";
+import {
+  checkRateLimit,
+  documentVersionUploadRateLimiter,
+} from "@/lib/rate-limit";
 
 /** Removes a storage upload if saving its version metadata fails. */
 async function cleanUpUploadedFile(uploadedFileKey: string) {
@@ -29,6 +33,12 @@ export async function POST(request: NextRequest) {
   if (!userId) {
     return errorResponse("Unauthorized", "UNAUTHORIZED", 401);
   }
+
+  const rateLimitResponse = await checkRateLimit(
+    documentVersionUploadRateLimiter,
+    userId,
+  );
+  if (rateLimitResponse) return rateLimitResponse;
 
   const formData = await request.formData();
   const result = createDocumentVersionUploadSchema.safeParse({

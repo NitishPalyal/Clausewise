@@ -11,6 +11,7 @@ import { publishChatReplyReady } from "@/lib/redis/chatNotification";
 import { prisma } from "@/lib/prisma";
 import { isAiServiceUnavailable } from "@/lib/ai-errors";
 import { isAbortError, throwIfAborted } from "@/lib/abort";
+import { chatMessageRateLimiter, checkRateLimit } from "@/lib/rate-limit";
 import type { ChatProgressStage, ChatStreamEvent } from "@/types/chat-stream";
 
 const encoder = new TextEncoder();
@@ -147,6 +148,13 @@ export async function POST(request: NextRequest) {
     if (!userId) {
       return respond(errorResponse("Unauthorized", "UNAUTHORIZED", 401));
     }
+
+    const rateLimitResponse = await checkRateLimit(
+      chatMessageRateLimiter,
+      userId,
+    );
+    throwIfAborted(signal);
+    if (rateLimitResponse) return respond(rateLimitResponse);
 
     const formData = await request.formData();
     throwIfAborted(signal);
