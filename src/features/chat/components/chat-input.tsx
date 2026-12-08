@@ -16,12 +16,12 @@ import { Send, Paperclip, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDocumentUpload } from "@/features/documents/hooks/use-document-upload";
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 
 const MAX_CHARS = 500;
 
