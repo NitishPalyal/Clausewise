@@ -28,7 +28,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     // Make sure the frontend has a Socket.IO server URL.
     if (!socketUrl) {
       console.error("Missing NEXT_PUBLIC_SOCKET_URL");
-      setStatus("error");
+      queueMicrotask(() => setStatus("error"));
       return;
     }
 
@@ -72,8 +72,10 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     socketInstance.on("disconnect", handleDisconnect);
     socketInstance.on("connect_error", handleConnectError);
 
-    setSocket(socketInstance);
-    setStatus("connecting");
+    queueMicrotask(() => {
+      setSocket(socketInstance);
+      setStatus("connecting");
+    });
 
     // Establish the connection.
     socketInstance.connect();

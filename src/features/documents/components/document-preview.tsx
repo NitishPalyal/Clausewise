@@ -39,13 +39,21 @@ export function DocumentPreview({
     }
 
     const controller = new AbortController();
-    setPreviewText("");
-    setErrorMessage("");
-    setIsLoading(true);
+    const versionId = selectedVersion.id;
 
-    getDocxPreviewText(documentId, selectedVersion.id, controller.signal)
-      .then(setPreviewText)
-      .catch((error: unknown) => {
+    async function loadPreview() {
+      setPreviewText("");
+      setErrorMessage("");
+      setIsLoading(true);
+
+      try {
+        const text = await getDocxPreviewText(
+          documentId,
+          versionId,
+          controller.signal,
+        );
+        setPreviewText(text);
+      } catch (error: unknown) {
         if (controller.signal.aborted) return;
         setErrorMessage(
           getUserFacingErrorMessage(
@@ -53,10 +61,12 @@ export function DocumentPreview({
             "We couldn't load this document preview. Please try again.",
           ),
         );
-      })
-      .finally(() => {
+      } finally {
         if (!controller.signal.aborted) setIsLoading(false);
-      });
+      }
+    }
+
+    loadPreview();
 
     return () => {
       controller.abort();

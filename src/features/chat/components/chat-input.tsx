@@ -49,7 +49,7 @@ export function ChatInput({
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    setHasMounted(true);
+    queueMicrotask(() => setHasMounted(true));
   }, []);
   const openDocumentUpload = useDocumentUpload();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
