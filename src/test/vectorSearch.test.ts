@@ -16,11 +16,13 @@ const sameDirectionWrongTenant = unitVector([0, 1]);
 const sameDirectionOldVersion = unitVector([0, 1]);
 
 beforeAll(async () => {
+  await prisma.$executeRaw`INSERT INTO "Tenant" VALUES ('tenantA','Tenant A',now())`;
+  await prisma.$executeRaw`INSERT INTO "Tenant" VALUES ('tenantB','Tenant B',now())`;
   await prisma.$executeRaw`INSERT INTO "Document" VALUES ('t_doc1','tenantA',NULL,'SOP-014','AUDIT_REPORT')`;
   await prisma.$executeRaw`INSERT INTO "Document" VALUES ('t_doc2','tenantB',NULL,'Other Tenant SOP','AUDIT_REPORT')`;
-  await prisma.$executeRaw`INSERT INTO "DocumentVersion" VALUES ('t_ver1','t_doc1',2,'b2://v2.pdf',true,NULL,now())`;
-  await prisma.$executeRaw`INSERT INTO "DocumentVersion" VALUES ('t_ver1_old','t_doc1',1,'b2://v1.pdf',false,NULL,now())`;
-  await prisma.$executeRaw`INSERT INTO "DocumentVersion" VALUES ('t_ver2','t_doc2',1,'b2://other.pdf',true,NULL,now())`;
+  await prisma.$executeRaw`INSERT INTO "DocumentVersion" VALUES ('t_ver1','t_doc1',2,'b2://v2.pdf',true,NULL,'uploaded',now())`;
+  await prisma.$executeRaw`INSERT INTO "DocumentVersion" VALUES ('t_ver1_old','t_doc1',1,'b2://v1.pdf',false,NULL,'uploaded',now())`;
+  await prisma.$executeRaw`INSERT INTO "DocumentVersion" VALUES ('t_ver2','t_doc2',1,'b2://other.pdf',true,NULL,'uploaded',now())`;
 
   const insertChunk = (
     id: string,
@@ -67,6 +69,7 @@ afterAll(async () => {
   await prisma.$executeRaw`DELETE FROM "Chunk" WHERE id LIKE 't\\_%'`;
   await prisma.$executeRaw`DELETE FROM "DocumentVersion" WHERE id LIKE 't\\_%'`;
   await prisma.$executeRaw`DELETE FROM "Document" WHERE id LIKE 't\\_%'`;
+  await prisma.$executeRaw`DELETE FROM "Tenant" WHERE id IN ('tenantA','tenantB')`;
   await prisma.$disconnect();
 });
 
