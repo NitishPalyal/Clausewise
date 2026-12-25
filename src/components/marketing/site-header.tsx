@@ -4,22 +4,22 @@ import { Button } from "@/components/ui/button";
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-foreground/10 bg-paper/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-paper/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
         <Link
           href="/"
           className="flex items-center gap-2.5"
           aria-label="ClauseWise home"
         >
-          <span className="flex size-9 items-center justify-center rounded-md bg-ink text-paper">
-            <SearchCode className="size-4" />
+          <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <SearchCode className="size-4" aria-hidden="true" />
           </span>
-          <span className="font-semibold tracking-tight text-ink">
+          <span className="text-[15px] font-semibold tracking-[-0.02em] text-ink">
             ClauseWise
           </span>
         </Link>
         <nav
-          className="hidden items-center gap-7 text-sm text-ink/65 md:flex"
+          className="hidden items-center gap-8 text-sm text-muted-foreground md:flex"
           aria-label="Main navigation"
         >
           <a href="#how-it-works" className="transition-colors hover:text-ink">
@@ -38,7 +38,7 @@ export function SiteHeader() {
             nativeButton={false}
             variant="ghost"
             size="sm"
-            className="hidden text-ink/75 sm:inline-flex"
+            className="hidden h-9 rounded-md px-3 text-sm text-ink/80 hover:text-ink sm:inline-flex"
           >
             Sign in
           </Button>
@@ -46,7 +46,7 @@ export function SiteHeader() {
             render={<Link href="/sign-up" />}
             nativeButton={false}
             size="sm"
-            className="bg-steel text-white hover:bg-steel/90"
+            className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Start free <ArrowUpRight className="ml-1 size-3.5" />
           </Button>

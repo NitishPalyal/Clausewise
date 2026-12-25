@@ -26,23 +26,23 @@ interface TopbarProps {
 
 export function Topbar({ title, subtitle }: TopbarProps) {
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-background/95 backdrop-blur-sm px-4">
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card/90 backdrop-blur-sm px-4 sm:px-6">
       {/* Mobile / collapse trigger */}
       <SidebarTrigger
         id="sidebar-trigger"
-        className="-ml-1 text-muted-foreground hover:text-foreground"
+        className="-ml-1.5 h-8 w-8 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
         aria-label="Toggle navigation"
       />
 
-      <Separator orientation="vertical" className="h-5" />
+      <Separator orientation="vertical" className="h-4 bg-border" />
 
       {/* Page title */}
-      <div className="flex flex-col min-w-0">
-        <h1 className="text-sm font-semibold text-foreground leading-none truncate">
+      <div className="flex min-w-0 items-baseline gap-2.5">
+        <h1 className="truncate text-[13px] font-semibold tracking-[-0.01em] text-foreground leading-none">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-xs text-muted-foreground mt-0.5 truncate">
+          <p className="hidden truncate text-xs text-muted-foreground sm:block">
             {subtitle}
           </p>
         )}
@@ -61,7 +61,7 @@ export function Topbar({ title, subtitle }: TopbarProps) {
                 id="help-button"
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9 text-muted-foreground hover:text-foreground"
+                className="h-8 w-8 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                 aria-label="Help and documentation"
                 onClick={() => {
                   /* TODO: open help centre / documentation modal */

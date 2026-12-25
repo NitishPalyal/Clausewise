@@ -85,7 +85,7 @@ function renderInlineContent(
               ? `Source: ${citation.documentTitle}`
               : `Citation ${marker[1]}`
           }
-          className="mx-0.5 inline-flex align-super rounded bg-primary/10 px-1 text-[0.7em] font-semibold leading-5 text-primary"
+          className="mx-0.5 inline-flex items-center rounded border border-citation-border bg-citation-bg px-1 py-px align-super font-mono text-[0.7em] font-semibold leading-none text-brass"
         >
           {part}
         </sup>
@@ -125,14 +125,14 @@ export function AssistantMessageContent({
   const blocks = parseAssistantMessage(content);
 
   return (
-    <div className="space-y-4 text-[15px] leading-7">
+    <div className="space-y-4 text-[15px] leading-[1.72] text-foreground">
       {blocks.map((block, index) =>
         block.type === "paragraph" ? (
           <p key={index}>{renderInlineContent(block.content, citations)}</p>
         ) : (
           <ol
             key={index}
-            className="list-decimal space-y-3 pl-5 marker:font-semibold marker:text-muted-foreground"
+            className="list-decimal space-y-2.5 pl-5 marker:font-mono marker:text-xs marker:font-medium marker:text-muted-foreground"
           >
             {block.items.map((item, itemIndex) => (
               <li key={itemIndex} className="pl-1">

@@ -1,7 +1,7 @@
 "use client";
 
 import { CreateOrganization, OrganizationList } from "@clerk/nextjs";
-import { Building2, UsersRound } from "lucide-react";
+import { Building2, SearchCode, UsersRound } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClerkAppearance } from "@/hooks/use-clerk-appearance";
 
@@ -17,36 +16,41 @@ export function OrgGateScreen() {
   const clerkAppearance = useClerkAppearance();
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-paper p-4">
-      <div className="absolute inset-0 grid grid-cols-12 gap-3 p-4 opacity-40">
-        <Skeleton className="col-span-2 h-full rounded-none" />
-        <div className="col-span-10 space-y-5 pt-20">
-          <Skeleton className="h-8 w-1/3" />
-          <Skeleton className="h-24 w-3/4" />
-          <Skeleton className="h-20 w-1/2" />
-        </div>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
+      <div className="mb-8 flex items-center gap-2.5">
+        <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+          <SearchCode className="size-4" aria-hidden="true" />
+        </span>
+        <span className="text-base font-semibold tracking-[-0.015em] text-foreground">
+          ClauseWise
+        </span>
       </div>
-      <Card className="relative z-10 w-full max-w-lg rounded-none border-border bg-card shadow-lg">
-        <CardHeader>
-          <p className="font-mono text-xs text-steel">ONE LAST STEP</p>
-          <CardTitle className="mt-2 text-2xl text-foreground">
+
+      <Card className="w-full max-w-lg rounded-lg border border-border bg-card shadow-sm">
+        <CardHeader className="border-b border-border pb-5">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-brass">
+            One last step
+          </p>
+          <CardTitle className="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-foreground">
             Set up your organization
           </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            ClauseWise keeps each company&apos;s documents and answers separate.
+          <CardDescription className="text-sm text-muted-foreground">
+            ClauseWise keeps each company&apos;s documents and answers strictly
+            isolated.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-5">
           <Tabs defaultValue="join">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="join">
-                <UsersRound className="size-4" /> Join an organization
+            <TabsList className="grid w-full grid-cols-2 rounded-md bg-muted p-1">
+              <TabsTrigger value="join" className="gap-1.5 rounded-sm text-xs font-medium">
+                <UsersRound className="size-3.5" aria-hidden="true" /> Join an
+                organization
               </TabsTrigger>
-              <TabsTrigger value="create">
-                <Building2 className="size-4" /> Create one
+              <TabsTrigger value="create" className="gap-1.5 rounded-sm text-xs font-medium">
+                <Building2 className="size-3.5" aria-hidden="true" /> Create one
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="join" className="pt-6">
+            <TabsContent value="join" className="pt-5">
               <OrganizationList
                 hidePersonal
                 afterSelectOrganizationUrl="/dashboard"
@@ -60,7 +64,7 @@ export function OrgGateScreen() {
                 }}
               />
             </TabsContent>
-            <TabsContent value="create" className="pt-6">
+            <TabsContent value="create" className="pt-5">
               <CreateOrganization
                 afterCreateOrganizationUrl="/dashboard"
                 appearance={{

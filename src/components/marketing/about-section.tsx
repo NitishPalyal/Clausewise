@@ -106,53 +106,57 @@ export function AboutSection() {
         className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28"
       >
         <div className="max-w-2xl">
-          <p className="font-mono text-xs text-steel">THE WORKFLOW</p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-steel">
+            The workflow
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
             Less searching. More certainty.
           </h2>
-          <p className="mt-4 text-lg leading-8 text-ink/65">
+          <p className="mt-3.5 text-[17px] leading-7 text-muted-foreground">
             ClauseWise turns the documents your team already maintains into a
             dependable place to ask the next question.
           </p>
         </div>
-        <div className="mt-12 grid gap-px border border-ink/10 bg-ink/10 sm:grid-cols-3">
+        <div className="mt-12 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
           {WORKFLOW.map(([Icon, title, text], index) => (
-            <div key={title as string} className="bg-paper p-6">
+            <div key={title as string} className="bg-card p-7">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-brass">
+                <span className="font-mono text-xs font-medium text-brass">
                   0{index + 1}
                 </span>
-                <Icon className="size-5 text-steel" />
+                <Icon className="size-4 text-primary" aria-hidden="true" />
               </div>
-              <h3 className="mt-10 text-lg font-semibold text-ink">
+              <h3 className="mt-8 text-base font-semibold tracking-[-0.015em] text-ink">
                 {title as string}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-ink/60">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {text as string}
               </p>
             </div>
           ))}
         </div>
       </section>
-      <section id="who-its-for" className="border-y border-ink/10 bg-card/50">
+      <section id="who-its-for" className="border-y border-border bg-card">
         <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-          <p className="font-mono text-xs text-steel">WHO IT&apos;S FOR</p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-steel">
+            Who it&apos;s for
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-ink">
             Made for the people who get asked first.
           </h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PEOPLE.map(([title, text, Icon]) => (
               <Card
                 key={title}
-                className="rounded-none border-ink/10 bg-paper shadow-none"
+                className="rounded-lg border-border bg-background shadow-none"
               >
-                <CardHeader>
-                  <Icon className="size-5 text-steel" />
-                  <CardTitle className="pt-3 text-base text-ink">
+                <CardHeader className="pb-2">
+                  <Icon className="size-4 text-primary" aria-hidden="true" />
+                  <CardTitle className="pt-3 text-sm font-semibold text-ink">
                     {title}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="text-sm leading-6 text-ink/60">
+                <CardContent className="text-sm leading-6 text-muted-foreground">
                   {text}
                 </CardContent>
               </Card>
@@ -162,59 +166,76 @@ export function AboutSection() {
       </section>
       <section className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-[0.7fr_1.3fr] lg:px-8">
         <div>
-          <p className="font-mono text-xs text-steel">WHY TEAMS KEEP IT OPEN</p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-steel">
+            Why teams keep it open
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-ink">
             The answer is only useful when you can prove it.
           </h2>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-6 sm:grid-cols-2">
           {BENEFITS.map(([Icon, text]) => (
             <div
               key={text as string}
-              className="flex gap-3 border-t border-ink/15 pt-4"
+              className="flex gap-3 border-t border-border pt-4"
             >
-              <Icon className="mt-0.5 size-5 shrink-0 text-verified" />
-              <p className="text-sm leading-6 text-ink/70">{text as string}</p>
+              <Icon
+                className="mt-0.5 size-4 shrink-0 text-verified"
+                aria-hidden="true"
+              />
+              <p className="text-sm leading-6 text-foreground/80">
+                {text as string}
+              </p>
             </div>
           ))}
         </div>
       </section>
-      <section className="border-t border-ink/10 bg-card/50">
+      <section className="border-t border-border bg-card">
         <div className="mx-auto max-w-7xl overflow-x-auto px-5 py-20 lg:px-8">
-          <p className="font-mono text-xs text-steel">THE DIFFERENCE</p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-steel">
+            The difference
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-ink">
             A better answer than Ctrl+F.
           </h2>
-          <Table className="mt-10 min-w-180 border border-ink/10 bg-paper">
-            <TableHeader>
-              <TableRow className="border-ink/10 hover:bg-transparent">
-                <TableHead className="w-[28%] text-ink">
-                  When you need to...
-                </TableHead>
-                <TableHead className="text-ink/55">Manual</TableHead>
-                <TableHead className="text-ink/55">
-                  Generic AI chatbot
-                </TableHead>
-                <TableHead className="bg-steel/10 font-semibold text-steel">
-                  ClauseWise
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {COMPARISON.map((row) => (
-                <TableRow key={row[0]} className="border-ink/10">
-                  <TableCell className="font-medium text-ink">
-                    {row[0]}
-                  </TableCell>
-                  <TableCell className="text-ink/55">{row[1]}</TableCell>
-                  <TableCell className="text-ink/55">{row[2]}</TableCell>
-                  <TableCell className="bg-steel/5 font-medium text-steel">
-                    {row[3]}
-                  </TableCell>
+          <div className="mt-10 overflow-x-auto rounded-lg border border-border">
+            <Table className="min-w-180 bg-background">
+              <TableHeader>
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="w-[28%] font-mono text-[10px] uppercase tracking-[0.08em] text-foreground">
+                    When you need to...
+                  </TableHead>
+                  <TableHead className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                    Manual
+                  </TableHead>
+                  <TableHead className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                    Generic AI chatbot
+                  </TableHead>
+                  <TableHead className="bg-primary/8 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-primary">
+                    ClauseWise
+                  </TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {COMPARISON.map((row) => (
+                  <TableRow key={row[0]} className="border-border">
+                    <TableCell className="font-medium text-foreground">
+                      {row[0]}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {row[1]}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {row[2]}
+                    </TableCell>
+                    <TableCell className="bg-primary/5 font-medium text-primary">
+                      {row[3]}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       </section>
     </>

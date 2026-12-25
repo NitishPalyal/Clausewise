@@ -143,19 +143,25 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <ScrollArea className="flex-1">
-        <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
+      <ScrollArea className="flex-1 chat-scroll">
+        <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
           {isLoading && (
-            <p className="text-sm text-muted-foreground" role="status">
-              Loading chat…
+            <p
+              className="border-l-2 border-border pl-3 text-sm text-muted-foreground"
+              role="status"
+            >
+              Loading conversation…
             </p>
           )}
           {messages.map((message) => (
             <ChatMessageItem key={message.id} message={message} />
           ))}
           {error && (
-            <p className="text-sm text-destructive" role="alert">
+            <p
+              className="rounded-md border-l-2 border-destructive bg-destructive/5 px-3 py-2 text-sm text-destructive"
+              role="alert"
+            >
               {error}
             </p>
           )}
