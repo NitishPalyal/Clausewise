@@ -6,7 +6,7 @@
   "scripts": {
     "lint": "eslint",
     "dev": "tsx watch src/index.ts",
-    "build": "npm --prefix .. run db:generate && npm run db:generate && tsc",
+    "build": "prisma generate --schema ../prisma/schema.prisma && npm run db:generate && tsc",
     "start": "node dist/worker/src/index.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
