@@ -1,8 +1,8 @@
-import { gemini } from "@/lib/ai.config.ts";
-import { RERANK_MODEL } from "@/shared/variable.ts";
-import { rewriteResponseSchema } from "@/retrievalPipeline/rewrite/rewrite.types.ts";
+import { gemini } from "../../lib/ai.config.ts";
+import { RERANK_MODEL } from "../../shared/variable.ts";
+import { rewriteResponseSchema } from "./rewrite.types.ts";
 import type { ChatTurn } from "../generation/generation.types.ts";
-import { throwIfAborted } from "@/lib/abort";
+import { throwIfAborted } from "../../lib/abort.ts";
 
 function buildPrompt(history: ChatTurn[], latestMessage: string): string {
   const transcript = history.map((t) => `${t.role}: ${t.content}`).join("\n");

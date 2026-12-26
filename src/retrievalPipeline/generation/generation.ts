@@ -1,10 +1,10 @@
 import type { Content } from "@google/genai";
-import { gemini } from "@/lib/ai.config.ts";
-import { GENERATION_MODEL } from "@/shared/variable.ts";
+import { gemini } from "../../lib/ai.config.ts";
+import { GENERATION_MODEL } from "../../shared/variable.ts";
 import { generationResponseSchema } from "./generation.schema.ts";
 import type { RankedChunk } from "../rerank/rerank.types.ts";
 import type { ChatTurn, GenerationResult } from "./generation.types.ts";
-import { throwIfAborted } from "@/lib/abort";
+import { throwIfAborted } from "../../lib/abort.ts";
 
 const SYSTEM_INSTRUCTION =
   "You are a compliance assistant answering questions about a company's manufacturing SOPs, " +

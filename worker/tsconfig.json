@@ -1,13 +1,14 @@
 {
   "compilerOptions": {
     // File Layout
-    "rootDir": "./src",
+    "rootDir": "..",
     "outDir": "./dist",
     "noEmitOnError": true,
 
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
-    "module": "nodenext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "target": "esnext",
     "types": [],
     // For nodejs:
@@ -43,5 +44,18 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "../src/retrievalPipeline/**/*.ts",
+    "../src/repository/message/message.repository.ts",
+    "../src/lib/prisma.ts",
+    "../src/lib/ai.config.ts",
+    "../src/lib/redis/chatNotification.ts",
+    "../src/config/config.keys.ts",
+    "../src/config/config.type.ts",
+    "../src/shared/variable.ts",
+    "../src/shared/connection.ts",
+    "../src/types/chat-stream.ts",
+    "../src/types/chat-types.ts"
+  ]
 }

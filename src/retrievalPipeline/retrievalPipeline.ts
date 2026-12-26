@@ -1,18 +1,21 @@
-import { parseCitations } from "./citations/citations";
-import { Citation } from "./citations/citations.types";
-import { embedQuery } from "./embedding/embedding";
-import { generateResponse } from "./generation/generation";
-import { GenerationResult } from "./generation/generation.types";
-import { rerankVectors } from "./rerank/rerank";
-import { rewriteStandalone } from "./rewrite/rewrite";
-import { vectorSearch } from "./vectorSearch/vectorSearch";
-import * as MessageRepo from "@/repository/message/message.repository";
-import { throwIfAborted } from "@/lib/abort";
-import type { ChatProgressStage } from "@/types/chat-stream";
+import { parseCitations } from "./citations/citations.ts";
+import type { Citation } from "./citations/citations.types.ts";
+import { embedQuery } from "./embedding/embedding.ts";
+import { generateResponse } from "./generation/generation.ts";
+import type { GenerationResult } from "./generation/generation.types.ts";
+import { rerankVectors } from "./rerank/rerank.ts";
+import { rewriteStandalone } from "./rewrite/rewrite.ts";
+import { vectorSearch } from "./vectorSearch/vectorSearch.ts";
+import * as MessageRepo from "../repository/message/message.repository.ts";
+import { throwIfAborted } from "../lib/abort.ts";
+import type { ChatProgressStage } from "../types/chat-stream.ts";
 
 export interface RetrievalPipelineOptions {
   signal?: AbortSignal;
-  onProgress?: (stage: ChatProgressStage, message: string) => void;
+  onProgress?: (
+    stage: ChatProgressStage,
+    message: string,
+  ) => void | Promise<void>;
 }
 
 const PROGRESS_MESSAGES: Record<ChatProgressStage, string> = {
@@ -35,15 +38,16 @@ export async function retrievalPipeline(
   options: RetrievalPipelineOptions = {},
 ): Promise<{ response: GenerationResult; citations: Citation[] }> {
   const { signal, onProgress } = options;
-  const progress = (stage: ChatProgressStage) =>
-    onProgress?.(stage, PROGRESS_MESSAGES[stage]);
+  const progress = async (stage: ChatProgressStage) => {
+    await onProgress?.(stage, PROGRESS_MESSAGES[stage]);
+  };
 
   throwIfAborted(signal);
-  progress("history");
+  await progress("history");
   const chatHistory = await MessageRepo.fetchHistory(chatId);
   throwIfAborted(signal);
 
-  progress("rewrite");
+  await progress("rewrite");
   const searchQuestion = await rewriteStandalone(
     chatHistory,
     question,
@@ -52,15 +56,15 @@ export async function retrievalPipeline(
   );
   throwIfAborted(signal);
 
-  progress("embedding");
+  await progress("embedding");
   const queryEmbedding = await embedQuery(searchQuestion, undefined, signal);
   throwIfAborted(signal);
 
-  progress("search");
+  await progress("search");
   const candidatesChunks = await vectorSearch(queryEmbedding, tenantId);
   throwIfAborted(signal);
 
-  progress("rerank");
+  await progress("rerank");
   const rerankedChunks = await rerankVectors(
     searchQuestion,
     candidatesChunks,
@@ -69,7 +73,7 @@ export async function retrievalPipeline(
   );
   throwIfAborted(signal);
 
-  progress("generation");
+  await progress("generation");
   const response = await generateResponse(
     question,
     rerankedChunks,
@@ -80,7 +84,7 @@ export async function retrievalPipeline(
   );
   throwIfAborted(signal);
 
-  progress("citations");
+  await progress("citations");
   const citations = parseCitations(response.rawCitations, rerankedChunks);
   return { response, citations };
 }
