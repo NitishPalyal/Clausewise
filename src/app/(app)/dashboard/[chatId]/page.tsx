@@ -27,7 +27,7 @@ export default function ChatPage() {
     setErrorMessage,
     sendMessage,
     stop,
-  } = useChat();
+  } = useChat(chatId);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
