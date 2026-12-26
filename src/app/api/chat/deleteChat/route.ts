@@ -5,7 +5,7 @@ import * as ChatRepo from "@/repository/chat/chat.repository";
 import { APIResponse } from "@/shared/types";
 import { deleteChatSchema } from "@/schema/chatApi.schema";
 
-export async function GET(request: NextRequest) {
+export async function DELETE(request: NextRequest) {
   const { userId } = await auth();
   if (!userId) {
     return errorResponse("Unauthorized", "UNAUTHORIZED", 401);

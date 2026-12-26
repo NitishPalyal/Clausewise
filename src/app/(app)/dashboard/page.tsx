@@ -15,6 +15,7 @@ export default function DashboardPage() {
     isSending,
     progressMessage,
     error,
+    replaceMessages,
     setErrorMessage,
     sendMessage,
     stop,
@@ -27,6 +28,25 @@ export default function DashboardPage() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Reset the composer state if the active chat is deleted from the sidebar
+  useEffect(() => {
+    function handleChatDeleted(event: Event) {
+      const deletedChatId = (event as CustomEvent<{ chatId?: string }>).detail
+        ?.chatId;
+      if (!deletedChatId || deletedChatId !== chatId) return;
+
+      stop();
+      setChatId(null);
+      replaceMessages([]);
+      setErrorMessage(null);
+    }
+
+    window.addEventListener("clausewise:chat-deleted", handleChatDeleted);
+    return () => {
+      window.removeEventListener("clausewise:chat-deleted", handleChatDeleted);
+    };
+  }, [chatId, replaceMessages, setErrorMessage, stop]);
 
   const handleSend = () => {
     const query = inputValue.trim();
@@ -47,11 +67,11 @@ export default function DashboardPage() {
   const hasMessages = messages.length > 0;
 
   return (
-    <div className="flex flex-col flex-1 h-full overflow-hidden">
+    <div className="flex h-full flex-1 flex-col overflow-hidden bg-background">
       {/* ── Chat area ─────────────────────────────────────────────────────── */}
       {hasMessages ? (
         <ScrollArea className="flex-1 chat-scroll">
-          <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6">
+          <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
             {messages.map((message) => (
               <ChatMessageItem key={message.id} message={message} />
             ))}
@@ -66,9 +86,14 @@ export default function DashboardPage() {
       )}
 
       {error && (
-        <p className="px-4 py-2 text-sm text-destructive" role="alert">
-          {error}
-        </p>
+        <div className="mx-auto w-full max-w-3xl px-4 pb-2 sm:px-6">
+          <p
+            className="rounded-md border-l-2 border-destructive bg-destructive/5 px-3 py-2 text-sm text-destructive"
+            role="alert"
+          >
+            {error}
+          </p>
+        </div>
       )}
 
       {/* ── Sticky input bar ──────────────────────────────────────────────── */}

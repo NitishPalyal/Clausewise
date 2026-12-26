@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma";
-import type { Citation } from "@/retrievalPipeline/citations/citations.types";
-import type { ChatTurn } from "@/retrievalPipeline/generation/generation.types";
+import { prisma } from "../../lib/prisma.ts";
+import type { Citation } from "../../retrievalPipeline/citations/citations.types.ts";
+import type { ChatTurn } from "../../retrievalPipeline/generation/generation.types.ts";
 
 const HISTORY_WINDOW = 10;
 

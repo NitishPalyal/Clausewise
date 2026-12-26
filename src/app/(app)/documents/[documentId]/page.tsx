@@ -51,7 +51,7 @@ export default async function DocumentDetailPage({
           versions: detailVersions,
         }}
       />
-      <div className="mx-auto w-full max-w-5xl px-4 pb-6 sm:px-6">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-6">
         <DocumentPreview
           key={
             previewVersions.find((version) => version.isCurrent)?.id ??

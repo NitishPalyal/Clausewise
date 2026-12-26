@@ -55,39 +55,45 @@ export function PricingSection() {
       className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28"
     >
       <div className="max-w-2xl">
-        <p className="font-mono text-xs text-steel">PRICING</p>
-        <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-steel">
+          Pricing
+        </p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
           Start with one factory. Grow when your process does.
         </h2>
       </div>
-      <div className="mt-12 grid gap-4 lg:grid-cols-3">
+      <div className="mt-12 grid gap-5 lg:grid-cols-3">
         {PLANS.map((plan) => (
           <div
             key={plan.name}
             className={
               plan.featured
-                ? "relative border border-steel bg-card p-7 shadow-lg lg:-translate-y-3"
-                : "border border-ink/15 bg-card/60 p-7"
+                ? "flex flex-col rounded-lg border-2 border-primary bg-card p-7 shadow-sm"
+                : "flex flex-col rounded-lg border border-border bg-card p-7"
             }
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
+              <h3 className="text-base font-semibold tracking-[-0.015em] text-ink">
+                {plan.name}
+              </h3>
               {plan.featured && (
-                <span className="font-mono text-[10px] text-brass">
-                  RECOMMENDED
+                <span className="rounded-sm border border-citation-border bg-citation-bg px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-brass">
+                  Recommended
                 </span>
               )}
             </div>
-            <p className="mt-6 text-3xl font-semibold tracking-tight text-ink">
+            <p className="mt-5 text-3xl font-semibold tracking-[-0.025em] text-ink">
               {plan.price}
               {plan.name !== "Enterprise" && (
-                <span className="text-sm font-normal text-ink/45">
+                <span className="text-sm font-normal text-muted-foreground">
                   {" "}
                   / month
                 </span>
               )}
             </p>
-            <p className="mt-2 min-h-10 text-sm text-ink/55">{plan.note}</p>
+            <p className="mt-2 min-h-10 text-sm text-muted-foreground">
+              {plan.note}
+            </p>
             <Button
               render={
                 <Link
@@ -101,21 +107,24 @@ export function PricingSection() {
               nativeButton={false}
               className={
                 plan.featured
-                  ? "mt-7 w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                  : "mt-7 w-full border-ink/20 text-ink"
+                  ? "mt-6 h-10 w-full rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                  : "mt-6 h-10 w-full rounded-md border-border text-sm font-medium text-ink"
               }
               variant={plan.featured ? "default" : "outline"}
             >
               {plan.name === "Enterprise" ? "Talk to us" : "Start free"}
               <ArrowUpRight className="ml-2 size-4" />
             </Button>
-            <div className="mt-8 space-y-3 border-t border-ink/10 pt-6">
+            <div className="mt-7 space-y-3 border-t border-border pt-6">
               {plan.features.map((feature) => (
                 <div
                   key={feature}
-                  className="flex items-start gap-2 text-sm text-ink/70"
+                  className="flex items-start gap-2.5 text-sm text-foreground/80"
                 >
-                  <Check className="mt-0.5 size-4 shrink-0 text-verified" />
+                  <Check
+                    className="mt-0.5 size-4 shrink-0 text-verified"
+                    aria-hidden="true"
+                  />
                   {feature}
                 </div>
               ))}
@@ -123,9 +132,8 @@ export function PricingSection() {
           </div>
         ))}
       </div>
-      <p className="mt-8 text-xs text-ink/45">
-        All plans are billed in INR. // TODO(logic): connect enterprise
-        enquiries to a contact form when one exists.
+      <p className="mt-8 text-xs text-muted-foreground">
+        All plans are billed in INR.
       </p>
     </section>
   );

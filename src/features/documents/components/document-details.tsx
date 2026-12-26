@@ -100,6 +100,32 @@ const DOCUMENT_STATUS_LABELS: Record<DocumentVersionStatus, string> = {
   delayed: "Delayed",
 };
 
+const DOCUMENT_STATUS_STYLES: Record<
+  DocumentVersionStatus,
+  { badge: string; dot: string }
+> = {
+  pending: {
+    badge: "border-border bg-muted/60 text-muted-foreground",
+    dot: "bg-muted-foreground",
+  },
+  uploading: {
+    badge: "border-primary/30 bg-primary/8 text-primary",
+    dot: "bg-primary animate-pulse",
+  },
+  uploaded: {
+    badge: "border-verified/30 bg-verified/10 text-verified",
+    dot: "bg-verified",
+  },
+  failed: {
+    badge: "border-destructive/30 bg-destructive/10 text-destructive",
+    dot: "bg-destructive",
+  },
+  delayed: {
+    badge: "border-citation-border bg-citation-bg text-brass",
+    dot: "bg-brass",
+  },
+};
+
 function formatDate(date: string) {
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
@@ -251,34 +277,37 @@ export function DocumentDetails({
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 sm:px-6">
       <Link
         href="/documents"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <ArrowLeft className="size-3.5" aria-hidden="true" />
         Back to documents
       </Link>
 
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
+      <section className="border-b border-border pb-6">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-          <div className="flex min-w-0 items-start gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-              <FileText className="size-6" aria-hidden="true" />
+          <div className="flex min-w-0 items-start gap-3.5">
+            <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-primary">
+              <FileText className="size-5" aria-hidden="true" />
             </span>
 
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="break-words text-xl font-semibold tracking-tight sm:text-2xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="break-words text-xl font-semibold tracking-[-0.025em] text-foreground sm:text-2xl">
                   {document.title}
                 </h1>
 
-                <Badge variant="secondary">
+                <Badge
+                  variant="outline"
+                  className="rounded-sm border-border bg-card px-2 py-0.5 text-[11px] font-normal text-foreground/80"
+                >
                   {DOCUMENT_TYPE_LABELS[document.type]}
                 </Badge>
               </div>
 
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p className="mt-1.5 text-xs text-muted-foreground">
                 First uploaded{" "}
                 {versions.length
                   ? formatDate(
@@ -293,10 +322,10 @@ export function DocumentDetails({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
-              className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
+              className="h-9 gap-2 rounded-md bg-primary px-3.5 text-sm font-medium text-primary-foreground shadow-none hover:bg-primary/90"
               onClick={() =>
                 openDocumentUpload({
                   tenantId,
@@ -311,8 +340,8 @@ export function DocumentDetails({
             {isManager && (
               <Button
                 type="button"
-                variant="destructive"
-                className="gap-2"
+                variant="outline"
+                className="h-9 gap-2 rounded-md border-destructive/30 px-3.5 text-sm text-destructive hover:bg-destructive/10 hover:text-destructive"
                 disabled={isDeleting}
                 onClick={() => {
                   setErrorMessage("");
@@ -327,95 +356,108 @@ export function DocumentDetails({
         </div>
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-3.5">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold">Version history</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Every uploaded version is recorded here.
+            <h2 className="text-base font-semibold tracking-[-0.015em] text-foreground">
+              Version history
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Every uploaded version and its indexing status is recorded here.
             </p>
           </div>
 
-          <span className="text-sm text-muted-foreground">
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
             {versions.length} {versions.length === 1 ? "version" : "versions"}
           </span>
         </div>
 
         {versions.length ? (
-          <ol className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-            {versions.map((version) => (
-              <li
-                key={version.id}
-                className="flex flex-col gap-3 border-b border-border p-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">
-                    v{version.versionNumber}
-                  </span>
+          <ol className="overflow-hidden rounded-lg border border-border bg-card">
+            {versions.map((version) => {
+              const statusStyle = DOCUMENT_STATUS_STYLES[version.status];
 
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">
-                      Version {version.versionNumber}
-                    </p>
+              return (
+                <li
+                  key={version.id}
+                  className="flex flex-col gap-3 border-b border-border px-4 py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <span className="mt-0.5 flex h-7 min-w-9 shrink-0 items-center justify-center rounded border border-border bg-background px-1.5 font-mono text-[11px] font-semibold text-foreground">
+                      v{version.versionNumber}
+                    </span>
 
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Uploaded {formatDate(version.uploadedAt)}
-                    </p>
-
-                    {version.progress && (
-                      <div className="mt-3 w-full max-w-sm space-y-1.5">
-                        <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-                          <span>{version.progress.message}</span>
-                          <span className="shrink-0 tabular-nums">
-                            {version.progress.percentage}%
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-medium text-foreground">
+                          Version {version.versionNumber}
+                        </p>
+                        {version.isCurrent && (
+                          <span className="rounded-sm border border-verified/35 bg-verified/10 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-verified">
+                            Current
                           </span>
-                        </div>
-
-                        <div
-                          role="progressbar"
-                          aria-label={`Processing version ${version.versionNumber}`}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={version.progress.percentage}
-                          className="h-2 w-full overflow-hidden rounded-full bg-secondary"
-                        >
-                          <div
-                            className="h-full rounded-full bg-primary transition-[width] duration-300"
-                            style={{
-                              width: `${version.progress.percentage}%`,
-                            }}
-                          />
-                        </div>
+                        )}
                       </div>
-                    )}
+
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Uploaded {formatDate(version.uploadedAt)}
+                      </p>
+
+                      {version.progress && (
+                        <div className="mt-3 w-full max-w-sm space-y-1.5">
+                          <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+                            <span>{version.progress.message}</span>
+                            <span className="shrink-0 font-mono tabular-nums">
+                              {version.progress.percentage}%
+                            </span>
+                          </div>
+
+                          <div
+                            role="progressbar"
+                            aria-label={`Processing version ${version.versionNumber}`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={version.progress.percentage}
+                            className="h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+                          >
+                            <div
+                              className="h-full rounded-full bg-primary transition-[width] duration-300"
+                              style={{
+                                width: `${version.progress.percentage}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">
-                    {DOCUMENT_STATUS_LABELS[version.status]}
-                  </Badge>
-
-                  {version.isCurrent && (
-                    <Badge
-                      variant="outline"
-                      className="w-fit border-verified/40 text-verified"
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[11px] font-medium ${statusStyle.badge}`}
                     >
-                      Current version
-                    </Badge>
-                  )}
-                </div>
-              </li>
-            ))}
+                      <span
+                        className={`size-1.5 rounded-full ${statusStyle.dot}`}
+                        aria-hidden="true"
+                      />
+                      {DOCUMENT_STATUS_LABELS[version.status]}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
         ) : (
-          <p className="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
+          <p className="rounded-lg border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
             No versions are available for this document yet.
           </p>
         )}
 
         {errorMessage && (
-          <p role="alert" className="text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-md border-l-2 border-destructive bg-destructive/5 px-3 py-2 text-sm text-destructive"
+          >
             {errorMessage}
           </p>
         )}
@@ -433,13 +475,16 @@ export function DocumentDetails({
         <DialogContent
           showCloseButton={!isDeleting}
           aria-describedby="delete-document-description"
+          className="rounded-lg sm:max-w-md"
         >
           <DialogHeader>
-            <span className="flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-              <AlertTriangle className="size-5" aria-hidden="true" />
+            <span className="mb-1 flex size-9 items-center justify-center rounded-md border border-destructive/25 bg-destructive/10 text-destructive">
+              <AlertTriangle className="size-4" aria-hidden="true" />
             </span>
-            <DialogTitle>Delete this document?</DialogTitle>
-            <DialogDescription id="delete-document-description">
+            <DialogTitle className="text-base font-semibold tracking-[-0.015em]">
+              Delete this document?
+            </DialogTitle>
+            <DialogDescription id="delete-document-description" className="text-sm leading-relaxed">
               <span className="font-medium text-foreground">
                 {document.title}
               </span>{" "}
@@ -448,7 +493,10 @@ export function DocumentDetails({
             </DialogDescription>
           </DialogHeader>
           {errorMessage && (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-md border-l-2 border-destructive bg-destructive/5 px-3 py-2 text-sm text-destructive"
+            >
               {errorMessage}
             </p>
           )}
@@ -458,6 +506,7 @@ export function DocumentDetails({
               variant="outline"
               disabled={isDeleting}
               onClick={() => setIsDeleteDialogOpen(false)}
+              className="rounded-md"
             >
               Cancel
             </Button>
@@ -466,7 +515,7 @@ export function DocumentDetails({
               variant="destructive"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="gap-2"
+              className="gap-2 rounded-md"
             >
               <Trash2 className="size-4" aria-hidden="true" />
               {isDeleting ? "Deleting document..." : "Delete permanently"}

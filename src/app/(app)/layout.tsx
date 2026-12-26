@@ -39,7 +39,7 @@ export default async function AppLayout({
           <ChatSidebar />
 
           {/* Main content area */}
-          <SidebarInset className="flex flex-col min-h-screen">
+          <SidebarInset className="flex min-h-screen flex-col bg-background">
             {/*
              * Topbar title is static here; individual pages can replace it
              * via a future slot mechanism or layout-level context if needed.
@@ -53,7 +53,7 @@ export default async function AppLayout({
             {/* Page content */}
             <main
               id="main-content"
-              className="flex-1 flex flex-col overflow-hidden"
+              className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background"
             >
               {children}
             </main>

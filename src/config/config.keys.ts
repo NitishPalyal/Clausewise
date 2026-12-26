@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import type { CONFIG } from "@/config/config.type.ts";
+import type { CONFIG } from "./config.type.ts";
 dotenv.config();
 
 const configKeys: CONFIG = {

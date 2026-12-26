@@ -109,35 +109,36 @@ export function DocumentUploadDialog({
         }
       }}
     >
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="rounded-lg sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className="text-base font-semibold tracking-[-0.015em]">
             {isNewDocument ? "Upload a document" : "Upload a new version"}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-sm leading-relaxed">
             Upload a PDF or DOCX file up to 50 MB. ClauseWise will process it
             after upload.
           </DialogDescription>
         </DialogHeader>
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-4 pt-1" onSubmit={handleSubmit}>
           {isNewDocument && (
             <>
-              <label className="block space-y-1.5 text-sm font-medium">
+              <label className="block space-y-1.5 text-xs font-medium text-foreground">
                 Document name
                 <Input
                   name="title"
                   placeholder="e.g. Annual safety audit"
                   maxLength={200}
                   required
+                  className="h-9 rounded-md"
                 />
               </label>
-              <label className="block space-y-1.5 text-sm font-medium">
+              <label className="block space-y-1.5 text-xs font-medium text-foreground">
                 Document type
                 <select
                   name="type"
                   defaultValue="AUDIT_REPORT"
                   required
-                  className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   {DOCUMENT_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>
@@ -148,20 +149,24 @@ export function DocumentUploadDialog({
               </label>
             </>
           )}
-          <label className="block space-y-1.5 text-sm font-medium">
+          <label className="block space-y-1.5 text-xs font-medium text-foreground">
             File
             <Input
               name="file"
               type="file"
               accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               required
+              className="h-10 rounded-md pt-1.5 text-sm file:mr-3 file:rounded-sm file:border-0 file:bg-secondary file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground"
             />
             <span className="block text-xs font-normal text-muted-foreground">
               PDF or DOCX, maximum 50 MB.
             </span>
           </label>
           {errorMessage && (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-md border-l-2 border-destructive bg-destructive/5 px-3 py-2 text-sm text-destructive"
+            >
               {errorMessage}
             </p>
           )}
@@ -171,10 +176,15 @@ export function DocumentUploadDialog({
               variant="outline"
               disabled={isUploading}
               onClick={onClose}
+              className="rounded-md"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isUploading}>
+            <Button
+              type="submit"
+              disabled={isUploading}
+              className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90"
+            >
               {isUploading ? "Uploading..." : "Start upload"}
             </Button>
           </div>

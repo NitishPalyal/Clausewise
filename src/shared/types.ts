@@ -7,6 +7,14 @@ export interface DocumentProcessingJobData {
   tenantId: string;
 }
 
+export interface ChatGenerationJobData {
+  chatId: string;
+  generationId: string;
+  message: string;
+  tenantId: string;
+  userId: string;
+}
+
 export interface APIResponse<T = null> {
   success: boolean;
   message: string;

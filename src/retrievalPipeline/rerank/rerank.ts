@@ -1,9 +1,9 @@
 import type { RetrievedChunk } from "../vectorSearch/vectorSearch.types.ts";
 import type { RankedChunk } from "./rerank.types.ts";
-import { gemini } from "@/lib/ai.config.ts";
-import { RERANK_MODEL, TOP_N } from "@/shared/variable.ts";
+import { gemini } from "../../lib/ai.config.ts";
+import { RERANK_MODEL, TOP_N } from "../../shared/variable.ts";
 import { responseSchema } from "./rerank.schema.ts";
-import { throwIfAborted } from "@/lib/abort";
+import { throwIfAborted } from "../../lib/abort.ts";
 
 function buildPrompt(query: string, candidates: RetrievedChunk[]): string {
   const passages = candidates.map((c, i) => `[${i}] ${c.text}`).join("\n\n");

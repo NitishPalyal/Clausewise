@@ -6,7 +6,7 @@
  * The assistant message includes a citation list beneath the answer.
  */
 
-import { User, Sparkles, Loader2 } from "lucide-react";
+import { SearchCode, Loader2 } from "lucide-react";
 import { CitationList } from "@/features/chat/components/citation-list";
 import { AssistantMessageContent } from "@/features/chat/components/assistant-message-content";
 import type { ChatMessage } from "@/types/chat-types";
@@ -22,79 +22,71 @@ export function ChatMessageItem({ message }: ChatMessageProps) {
   if (message.isLoading && !message.content) {
     return (
       <div
-        className="flex items-center gap-3 text-sm text-muted-foreground"
+        className="flex items-center gap-3 border-l-2 border-brand-amber/70 bg-citation-bg/60 px-4 py-3 text-sm text-foreground/80"
         role="status"
         aria-live="polite"
       >
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <Loader2
+          className="size-4 shrink-0 animate-spin text-primary"
+          aria-hidden="true"
+        />
         <span>{message.progress ?? "Preparing your answer…"}</span>
       </div>
+    );
+  }
+
+  if (isUser) {
+    return (
+      <article
+        className="flex w-full justify-end"
+        aria-label="Your question"
+      >
+        <div className="flex max-w-[85%] flex-col items-end gap-1.5 sm:max-w-[78%]">
+          <div className="flex items-center gap-2 px-0.5 text-[11px] text-muted-foreground">
+            <span className="font-medium uppercase tracking-[0.06em]">You</span>
+            <span aria-hidden="true">·</span>
+            <time
+              className="tabular-nums"
+              dateTime={message.timestamp.toISOString()}
+              aria-label={`Sent at ${message.timestamp.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`}
+            >
+              {message.timestamp.toLocaleTimeString("en-IN", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </time>
+          </div>
+          <div className="rounded-lg border border-border bg-secondary/75 px-4 py-2.5 text-[14.5px] leading-6 text-foreground">
+            <p className="whitespace-pre-wrap break-words">{message.content}</p>
+          </div>
+        </div>
+      </article>
     );
   }
 
   return (
     <article
       className={cn(
-        "flex w-full items-start gap-3",
-        isUser && "flex-row-reverse",
+        "w-full border-b border-border/80 pb-8 last:border-b-0 last:pb-0",
       )}
-      aria-label={isUser ? "Your question" : "ClauseWise answer"}
+      aria-label="ClauseWise answer"
     >
-      {/* ── Avatar ────────────────────────────────────────────────────────── */}
-      <div
-        className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-full shadow-sm",
-          isUser ? "bg-muted text-muted-foreground" : "text-primary-foreground",
-        )}
-        style={!isUser ? { background: "var(--primary)" } : undefined}
-        aria-hidden="true"
-      >
-        {isUser ? (
-          <User className="h-4 w-4" />
-        ) : (
-          <Sparkles className="h-4 w-4" />
-        )}
-      </div>
-
-      {/* ── Content ───────────────────────────────────────────────────────── */}
-      <div
-        className={cn(
-          "flex min-w-0 flex-col",
-          isUser ? "w-fit max-w-[82%] items-end" : "flex-1 items-start",
-        )}
-      >
-        {/* Role label */}
-        <span className="mb-1 px-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          {isUser ? "You" : "ClauseWise"}
-        </span>
-
-        {/* Message bubble */}
-        <div
-          className={cn(
-            "w-full rounded-2xl border px-5 py-4 shadow-sm",
-            isUser
-              ? "rounded-tr-sm border-border bg-muted/60 text-sm leading-6 text-foreground"
-              : "rounded-tl-sm border-border bg-card text-foreground",
-          )}
+      {/* ── Author header ─────────────────────────────────────────────────── */}
+      <div className="mb-3.5 flex items-center gap-2.5">
+        <span
+          className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"
+          aria-hidden="true"
         >
-          {isUser ? (
-            <p className="whitespace-pre-wrap break-words">{message.content}</p>
-          ) : (
-            <AssistantMessageContent
-              content={message.content}
-              citations={message.citations ?? []}
-            />
-          )}
-        </div>
-
-        {/* ── Citations (assistant only) ─────────────────────────────────── */}
-        {!isUser && message.citations && message.citations.length > 0 && (
-          <CitationList citations={message.citations} />
-        )}
-
-        {/* Timestamp */}
+          <SearchCode className="size-3.5" />
+        </span>
+        <span className="text-[13px] font-semibold tracking-[-0.01em] text-foreground">
+          ClauseWise
+        </span>
+        <span className="text-muted-foreground/60" aria-hidden="true">
+          ·
+        </span>
         <time
-          className="mt-1 px-1 text-[10px] text-muted-foreground"
+          className="font-mono text-[11px] tabular-nums text-muted-foreground"
           dateTime={message.timestamp.toISOString()}
           aria-label={`Sent at ${message.timestamp.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`}
         >
@@ -103,6 +95,19 @@ export function ChatMessageItem({ message }: ChatMessageProps) {
             minute: "2-digit",
           })}
         </time>
+      </div>
+
+      {/* ── Answer body ───────────────────────────────────────────────────── */}
+      <div className="pl-0 sm:pl-8.5">
+        <AssistantMessageContent
+          content={message.content}
+          citations={message.citations ?? []}
+        />
+
+        {/* ── Citations ──────────────────────────────────────────────────── */}
+        {message.citations && message.citations.length > 0 && (
+          <CitationList citations={message.citations} />
+        )}
       </div>
     </article>
   );
