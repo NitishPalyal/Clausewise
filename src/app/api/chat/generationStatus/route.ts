@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
+      messageId: true,
       status: true,
       currentStage: true,
       progressMessage: true,
@@ -37,10 +38,9 @@ export async function GET(request: NextRequest) {
   });
 
   let message = null;
-  if (generation?.status === "COMPLETED") {
+  if (generation?.status === "COMPLETED" && generation.messageId) {
     message = await prisma.message.findFirst({
-      where: { chatId: chat.id, role: "ai" },
-      orderBy: { timestamp: "desc" },
+      where: { id: generation.messageId },
       select: { id: true, content: true, citations: true, timestamp: true },
     });
   }

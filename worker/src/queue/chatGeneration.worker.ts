@@ -45,7 +45,7 @@ export const chatGenerationWorker = new Worker<ChatGenerationJobData>(
         },
       );
 
-      await prisma.message.create({
+      const savedMessage = await prisma.message.create({
         data: {
           chatId,
           role: "ai",
@@ -59,11 +59,16 @@ export const chatGenerationWorker = new Worker<ChatGenerationJobData>(
             versionNumber: citation.versionNumber,
           })),
         },
+        select: { id: true },
       });
 
       await prisma.chatGeneration.update({
         where: { id: generationId },
-        data: { status: "COMPLETED", errorMessage: null },
+        data: {
+          status: "COMPLETED",
+          messageId: savedMessage.id,
+          errorMessage: null,
+        },
       });
 
       try {

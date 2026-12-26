@@ -36,5 +36,6 @@ export async function enqueueDocumentProcessing(
 }
 
 export async function enqueueChatGeneration(data: ChatGenerationJobData) {
-  await chatGenerationQueue.add("generate", data);
+  // A failed generation already asks the user to try again; retrying could save a duplicate answer.
+  await chatGenerationQueue.add("generate", data, { attempts: 1 });
 }
