@@ -38,6 +38,13 @@
     // Recommended Options
     "strict": true,
     "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "dotenv": ["./node_modules/dotenv"],
+      "@google/genai": ["./node_modules/@google/genai"],
+      "@prisma/adapter-pg": ["./node_modules/@prisma/adapter-pg"],
+      "ioredis": ["./node_modules/ioredis"]
+    },
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
