@@ -1,6 +1,6 @@
-import { PrismaClient } from "../generated/prisma/client.ts";
+import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import configKeys from "../config/config.keys.ts";
+import configKeys from "@/config/config.keys";
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 

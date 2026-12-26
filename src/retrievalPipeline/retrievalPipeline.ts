@@ -1,14 +1,14 @@
-import { parseCitations } from "./citations/citations.ts";
-import type { Citation } from "./citations/citations.types.ts";
-import { embedQuery } from "./embedding/embedding.ts";
-import { generateResponse } from "./generation/generation.ts";
-import type { GenerationResult } from "./generation/generation.types.ts";
-import { rerankVectors } from "./rerank/rerank.ts";
-import { rewriteStandalone } from "./rewrite/rewrite.ts";
-import { vectorSearch } from "./vectorSearch/vectorSearch.ts";
-import * as MessageRepo from "../repository/message/message.repository.ts";
-import { throwIfAborted } from "../lib/abort.ts";
-import type { ChatProgressStage } from "../types/chat-stream.ts";
+import { parseCitations } from "./citations/citations";
+import type { Citation } from "./citations/citations.types";
+import { embedQuery } from "./embedding/embedding";
+import { generateResponse } from "./generation/generation";
+import type { GenerationResult } from "./generation/generation.types";
+import { rerankVectors } from "./rerank/rerank";
+import { rewriteStandalone } from "./rewrite/rewrite";
+import { vectorSearch } from "./vectorSearch/vectorSearch";
+import * as MessageRepo from "@/repository/message/message.repository";
+import { throwIfAborted } from "@/lib/abort";
+import type { ChatProgressStage } from "@/types/chat-stream";
 
 export interface RetrievalPipelineOptions {
   signal?: AbortSignal;

@@ -43,7 +43,8 @@
       "dotenv": ["./node_modules/dotenv"],
       "@google/genai": ["./node_modules/@google/genai"],
       "@prisma/adapter-pg": ["./node_modules/@prisma/adapter-pg"],
-      "ioredis": ["./node_modules/ioredis"]
+      "ioredis": ["./node_modules/ioredis"],
+      "@/*": ["../src/*"]
     },
     "verbatimModuleSyntax": true,
     "isolatedModules": true,

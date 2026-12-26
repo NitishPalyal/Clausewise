@@ -2,9 +2,9 @@ import {
   EMBEDDING_DIMENSIONS,
   MAX_RETRIES,
   MODEL,
-} from "../../shared/variable.ts";
+} from "@/shared/variable";
 import ai from "../../../worker/src/lib/ai.ts";
-import { throwIfAborted } from "../../lib/abort.ts";
+import { throwIfAborted } from "@/lib/abort";
 
 export function normalize(vector: number[]): number[] {
   const magnitude = Math.sqrt(

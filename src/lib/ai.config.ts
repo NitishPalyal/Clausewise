@@ -1,4 +1,4 @@
-import configKeys from "../config/config.keys.ts";
+import configKeys from "@/config/config.keys";
 import { GoogleGenAI } from "@google/genai";
 
 export const gemini = new GoogleGenAI({

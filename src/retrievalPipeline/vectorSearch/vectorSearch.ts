@@ -1,10 +1,10 @@
-import { prisma } from "../../lib/prisma.ts";
+import { prisma } from "@/lib/prisma";
 import type { RetrievedChunk } from "./vectorSearch.types.ts";
 import {
   DEFAULT_LIMIT,
   EMBEDDING_DIMENSIONS,
   MAX_LIMIT,
-} from "../../shared/variable.ts";
+} from "@/shared/variable";
 
 function toVectorLiteral(vector: number[]): string {
   return `[${vector.join(",")}]`;

@@ -1,5 +1,5 @@
 import { Redis } from "ioredis";
-import { connection } from "../../shared/connection.ts";
+import { connection } from "@/shared/connection";
 
 export const CHAT_NOTIFICATION_CHANNEL = "chat:reply-ready";
 

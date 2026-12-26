@@ -3,6 +3,12 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+// The worker generates a second client from this same schema for its own runtime.
+generator workerClient {
+  provider = "prisma-client"
+  output   = "../worker/src/generated/prisma"
+}
+
 datasource db {
   provider = "postgresql"
 }
@@ -132,6 +138,7 @@ enum GenerationStatus {
 model ChatGeneration {
   id              String           @id @default(cuid())
   chatId          String
+  messageId       String?
   status          GenerationStatus @default(QUEUED)
   currentStage    String?
   progressMessage String?
