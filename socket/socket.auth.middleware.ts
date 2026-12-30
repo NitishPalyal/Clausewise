@@ -1,7 +1,6 @@
 import { verifyToken } from "@clerk/backend";
 import type { Socket } from "socket.io";
 import configKeys from "@/config/config.keys";
-import { prisma } from "@/lib/prisma";
 import * as UserRepo from "@/repository/user/user.repository";
 
 /**
