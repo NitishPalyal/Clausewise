@@ -7,7 +7,7 @@ COPY worker/ ./worker
 
 RUN apt-get update && apt-get install -y --no-install-recommends graphicsmagick ghostscript && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/worker
-RUN npm ci
+RUN npm install
 RUN npm run build
 
 FROM node:24-bookworm-slim AS runner
