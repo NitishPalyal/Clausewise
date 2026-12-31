@@ -1,19 +1,19 @@
-FROM node:24-alpine AS builder
+FROM node:24-bookworm-slim AS builder
 WORKDIR /app
 
 COPY prisma ./prisma
 COPY src ./src
 COPY worker/ ./worker
 
-RUN apk add --no-cache graphicsmagick ghostscript
+RUN apt-get update && apt-get install -y --no-install-recommends graphicsmagick ghostscript && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/worker
 RUN npm ci
 RUN npm run build
 
-FROM node:24-alpine AS runner
+FROM node:24-bookworm-slim AS runner
 WORKDIR /app/worker
 
-RUN apk add --no-cache graphicsmagick ghostscript
+RUN apt-get update && apt-get install -y --no-install-recommends graphicsmagick ghostscript && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /app/worker/node_modules ./node_modules
 COPY --from=builder /app/worker/dist ./dist
