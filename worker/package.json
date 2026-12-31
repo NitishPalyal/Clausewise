@@ -6,7 +6,7 @@
   "scripts": {
     "lint": "eslint",
     "dev": "tsx watch src/index.ts",
-    "build": "prisma generate --schema ../prisma/schema.prisma --generator client && npm run db:generate && tsc",
+    "build": "prisma generate --schema ../prisma/schema.prisma --generator client && npm run db:generate && tsc && tsc-alias -p tsconfig.json",
     "start": "node dist/worker/src/index.js",
     "db:generate": "prisma generate --schema ../prisma/schema.prisma --generator workerClient",
     "db:migrate": "prisma migrate dev",
@@ -46,6 +46,7 @@
     "dotenv": "^16.6.1",
     "prettier": "^3.9.9",
     "prisma": "^7.8.0",
+    "tsc-alias": "^1.9.13",
     "tsx": "^4.x",
     "typescript": "^5.x"
   }
