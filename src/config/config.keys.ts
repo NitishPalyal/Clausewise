@@ -16,6 +16,8 @@ const configKeys: CONFIG = {
   B2_APPLICATION_KEY: process.env.B2_APPLICATION_KEY || "",
   B2_ENDPOINT: process.env.B2_ENDPOINT || "",
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || "",
+  REDIS_USERNAME: process.env.REDIS_USERNAME || "",
+  REDIS_PASSWORD: process.env.REDIS_PASSWORD || "",
 };
 
 export default configKeys;

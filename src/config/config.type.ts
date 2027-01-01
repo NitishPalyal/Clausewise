@@ -12,4 +12,6 @@ export type CONFIG = {
   readonly B2_APPLICATION_KEY: string;
   readonly B2_ENDPOINT: string;
   readonly GEMINI_API_KEY: string;
+  readonly REDIS_USERNAME: string;
+  readonly REDIS_PASSWORD: string;
 };
